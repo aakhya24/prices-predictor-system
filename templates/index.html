@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123c35">
+    <title>House Price Predictor | Hearth &amp; Home</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #1c302c;
+        background: #f3f5f0;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --green: #123c35;
+        --green-light: #1e6555;
+        --mint: #d7eddf;
+        --gold: #e7bd72;
+        --ink-muted: #65756f;
+        --border: #e2e8e1;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; }
+      button, input, select { font: inherit; }
+      .hero {
+        background:
+          radial-gradient(ellipse at 82% 18%, rgb(91 153 126 / 35%), transparent 34%),
+          linear-gradient(118deg, #102f2b 0%, #174e42 60%, #236951 100%);
+        color: #fff;
+        padding: 1.1rem max(1.25rem, calc((100vw - 1120px) / 2)) 3.2rem;
+      }
+      .topbar {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        margin: 0 auto;
+        max-width: 1120px;
+      }
+      .brand { align-items: center; display: flex; gap: .7rem; font-weight: 750; letter-spacing: .01em; }
+      .brand-mark {
+        align-items: center;
+        background: rgb(255 255 255 / 12%);
+        border: 1px solid rgb(255 255 255 / 20%);
+        border-radius: 12px;
+        display: flex;
+        height: 40px;
+        justify-content: center;
+        width: 40px;
+      }
+      .brand-mark svg { height: 22px; width: 22px; }
+      .top-note { color: #d2e3db; font-size: .86rem; }
+      .hero-copy { margin: 2.5rem auto 0; max-width: 1120px; }
+      .eyebrow {
+        align-items: center;
+        color: #f0d7a8;
+        display: flex;
+        font-size: .76rem;
+        font-weight: 750;
+        gap: .55rem;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+      }
+      .eyebrow::before { background: var(--gold); border-radius: 9px; content: ""; height: 3px; width: 24px; }
+      h1 { font-size: clamp(2.2rem, 5vw, 3.7rem); letter-spacing: -.045em; line-height: 1.05; margin: .8rem 0; }
+      .hero-copy p { color: #d2e3db; font-size: 1.05rem; line-height: 1.6; margin: 0; max-width: 650px; }
+      .hero-chip {
+        background: rgb(255 255 255 / 9%);
+        border: 1px solid rgb(255 255 255 / 17%);
+        border-radius: 999px;
+        color: #f5ead6;
+        display: inline-flex;
+        font-size: .82rem;
+        margin-top: 1.2rem;
+        padding: .48rem .8rem;
+      }
+      main { margin: -1.35rem auto 0; max-width: 1120px; padding: 0 1.25rem 4rem; position: relative; }
+      .wizard-card {
+        background: #fff;
+        border: 1px solid rgb(27 55 43 / 7%);
+        border-radius: 24px;
+        box-shadow: 0 18px 48px rgb(34 54 43 / 9%);
+        overflow: hidden;
+      }
+      .wizard-top { padding: 1.5rem 2rem 1.25rem; }
+      .progress-copy { align-items: center; display: flex; justify-content: space-between; gap: 1rem; }
+      .progress-copy strong { color: var(--green); font-size: .9rem; }
+      .progress-copy span { color: var(--ink-muted); font-size: .84rem; }
+      .progress-track { background: #e9eee8; border-radius: 99px; height: 7px; margin-top: .9rem; overflow: hidden; }
+      .progress-fill { background: linear-gradient(90deg, #1d6b55, #8cbf9d); border-radius: inherit; height: 100%; transition: width .25s ease; width: 14.3%; }
+      .step-content { padding: .75rem 2rem 1.5rem; }
+      .step-heading { margin: .25rem 0 1.3rem; }
+      .step-heading h2 { color: var(--green); font-size: 1.55rem; letter-spacing: -.025em; margin: 0 0 .4rem; }
+      .step-heading p { color: var(--ink-muted); line-height: 1.5; margin: 0; }
+      .field-grid { display: grid; gap: 1.1rem 1.2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .field { display: block; min-width: 0; }
+      .field-label { color: #253b34; display: block; font-size: .92rem; font-weight: 680; margin-bottom: .45rem; }
+      .field-control {
+        background: #fff;
+        border: 1px solid #ccd7ce;
+        border-radius: 11px;
+        color: #1c302c;
+        min-height: 48px;
+        padding: .72rem .85rem;
+        transition: border-color .15s ease, box-shadow .15s ease;
+        width: 100%;
+      }
+      .field-control::placeholder { color: #8a9891; opacity: 1; }
+      .field-control:focus { border-color: #31826a; box-shadow: 0 0 0 3px rgb(49 130 106 / 15%); outline: none; }
+      .field-help { color: var(--ink-muted); display: block; font-size: .78rem; line-height: 1.45; margin-top: .45rem; }
+      .field-help .unit { color: #435b51; font-weight: 600; }
+      .wizard-actions {
+        align-items: center;
+        border-top: 1px solid #edf0ec;
+        display: flex;
+        gap: .8rem;
+        justify-content: space-between;
+        padding: 1.25rem 2rem 1.5rem;
+      }
+      .action-left, .action-right { align-items: center; display: flex; gap: .75rem; }
+      .button {
+        align-items: center;
+        border: 0;
+        border-radius: 12px;
+        cursor: pointer;
+        display: inline-flex;
+        font-weight: 700;
+        justify-content: center;
+        min-height: 48px;
+        padding: .75rem 1.2rem;
+        transition: background .15s ease, transform .15s ease;
+      }
+      .button:focus-visible { outline: 3px solid #e7bd72; outline-offset: 3px; }
+      .button:active { transform: translateY(1px); }
+      .button-secondary { background: #f0f4f0; color: #23453b; }
+      .button-secondary:hover { background: #e4ece5; }
+      .button-primary {
+        background: var(--green);
+        box-shadow: 0 7px 18px rgb(18 60 53 / 20%);
+        color: #fff;
+      }
+      .button-primary:hover { background: #1b5b4b; }
+      .button-predict { background: #bb8b3e; font-size: 1.06rem; min-height: 58px; min-width: 230px; }
+      .button-predict:hover { background: #a97931; }
+      .button:disabled { cursor: wait; opacity: .7; }
+      .optional-note { color: var(--ink-muted); font-size: .82rem; line-height: 1.45; margin: 1rem 0 0; }
+      .result-card {
+        background: #eaf4ed;
+        border: 1px solid #cee2d3;
+        border-radius: 20px;
+        margin-top: 1.25rem;
+        padding: 1.5rem 1.75rem;
+      }
+      .result-card[hidden] { display: none; }
+      .result-label { color: #49675a; font-size: .85rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+      .result-price { color: #123c35; font-size: clamp(2.1rem, 5vw, 3.25rem); font-weight: 760; letter-spacing: -.04em; line-height: 1.15; margin: .35rem 0; }
+      .result-note { color: #5e7268; font-size: .83rem; margin: 0; }
+      .result-error { background: #fff0ed; border-color: #efc8bf; }
+      .result-error .result-price { color: #9a3528; font-size: 1rem; letter-spacing: 0; }
+      .footer-note { color: var(--ink-muted); font-size: .78rem; line-height: 1.5; margin: 1.2rem .25rem 0; text-align: center; }
+      [hidden] { display: none !important; }
+      @media (max-width: 640px) {
+        .hero { padding: 1rem 1rem 2.6rem; }
+        .top-note { font-size: .75rem; }
+        .hero-copy { margin-top: 2rem; }
+        .hero-copy p { font-size: .96rem; }
+        main { padding: 0 .75rem 2.5rem; }
+        .wizard-card { border-radius: 19px; }
+        .wizard-top { padding: 1.25rem 1.1rem 1rem; }
+        .step-content { padding: .65rem 1.1rem 1.3rem; }
+        .step-heading h2 { font-size: 1.35rem; }
+        .field-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+        .wizard-actions { align-items: stretch; flex-direction: column-reverse; padding: 1rem 1.1rem 1.2rem; }
+        .action-left, .action-right { width: 100%; }
+        .action-left .button, .action-right .button { flex: 1; }
+        .button-predict { min-width: 0; width: 100%; }
+        .optional-note { margin: 0; text-align: center; }
+        .result-card { padding: 1.25rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/>
+            </svg>
+          </span>
+          Hearth &amp; Home
+        </div>
+        <span class="top-note">Ames, Iowa home estimate</span>
+      </div>
+      <div class="hero-copy">
+        <div class="eyebrow">A smarter place to start</div>
+        <h1>Find your home's<br>estimated value.</h1>
+        <p>Share a few details about the property and get a clear, data-informed sale price estimate.</p>
+        <span class="hero-chip">Ames, Iowa | Home value estimator</span>
+      </div>
+    </header>
+
+    <main>
+      <form id="prediction-form" action="/predict" method="post" novalidate>
+        <div class="wizard-card">
+          <div class="wizard-top">
+            <div class="progress-copy">
+              <strong id="progress-label">Section 1 of {{ sections|length }}</strong>
+              <span id="progress-name">{{ sections[0].name }}</span>
+            </div>
+            <div
+              class="progress-track"
+              id="step-progress"
+              role="progressbar"
+              aria-label="Form progress"
+              aria-valuemin="1"
+              aria-valuemax="{{ sections|length }}"
+              aria-valuenow="1"
+            >
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+
+          {% for section in sections %}
+            <section
+              class="step-content"
+              data-step="{{ loop.index0 }}"
+              aria-labelledby="section-title-{{ loop.index }}"
+              {% if not loop.first %}hidden{% endif %}
+            >
+              <div class="step-heading">
+                <h2 id="section-title-{{ loop.index }}">{{ section.name }}</h2>
+                <p>{{ section.description }}</p>
+              </div>
+              <div class="field-grid">
+                {% for field in fields if field.section == section.name %}
+                  <label class="field">
+                    <span class="field-label">{{ field.label }}</span>
+                    {% if field.is_categorical %}
+                      <select
+                        class="field-control"
+                        name="{{ field.name }}"
+                        {% if field.name == "MS SubClass" %}data-numeric="true"{% endif %}
+                      >
+                        <option value="">Use typical value (e.g. {{ field.example }})</option>
+                        {% for option in field.options %}
+                          <option value="{{ option.value }}">{{ option.label }}</option>
+                        {% endfor %}
+                      </select>
+                    {% else %}
+                      <input
+                        class="field-control"
+                        type="number"
+                        name="{{ field.name }}"
+                        step="{{ field.step }}"
+                        placeholder="e.g. {{ field.example }}"
+                        {% if field.min is not none %}min="{{ field.min }}"{% endif %}
+                        {% if field.max is not none %}max="{{ field.max }}"{% endif %}
+                      >
+                    {% endif %}
+                    <span class="field-help">
+                      {{ field.description }}
+                      <span class="unit">Unit: {{ field.unit }}. Example: {{ field.example }}.</span>
+                    </span>
+                  </label>
+                {% endfor %}
+              </div>
+            </section>
+          {% endfor %}
+
+          <div class="wizard-actions">
+            <div class="action-left">
+              <button class="button button-secondary" id="previous-button" type="button" disabled>Back</button>
+              <span class="optional-note">All details are optional; blank values use typical training-data values.</span>
+            </div>
+            <div class="action-right">
+              <button class="button button-secondary" id="next-button" type="button">Continue</button>
+              <button class="button button-primary button-predict" id="submit-button" type="submit" hidden>Predict home value</button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <section class="result-card" id="result-card" aria-live="polite" hidden>
+        <div class="result-label" id="result-label">Estimated sale price - USD</div>
+        <div class="result-price" id="result-price"></div>
+        <p class="result-note" id="result-note">Model estimate based on the property details provided.</p>
+      </section>
+      <p class="footer-note">This estimate is for informational purposes and is not an appraisal or an offer to buy or sell.</p>
+    </main>
+
+    <script>
+      const form = document.getElementById("prediction-form");
+      const steps = Array.from(document.querySelectorAll("[data-step]"));
+      const previousButton = document.getElementById("previous-button");
+      const nextButton = document.getElementById("next-button");
+      const submitButton = document.getElementById("submit-button");
+      const progressFill = document.getElementById("progress-fill");
+      const progressLabel = document.getElementById("progress-label");
+      const progressName = document.getElementById("progress-name");
+      const resultCard = document.getElementById("result-card");
+      const resultLabel = document.getElementById("result-label");
+      const resultPrice = document.getElementById("result-price");
+      const resultNote = document.getElementById("result-note");
+      let activeStep = 0;
+
+      function validateActiveStep() {
+        const fields = steps[activeStep].querySelectorAll("input, select");
+        for (const field of fields) {
+          if (!field.checkValidity()) {
+            field.reportValidity();
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function showStep(index) {
+        activeStep = index;
+        steps.forEach((section, sectionIndex) => {
+          section.hidden = sectionIndex !== activeStep;
+        });
+        const stepNumber = activeStep + 1;
+        progressFill.style.width = `${(stepNumber / steps.length) * 100}%`;
+        document.getElementById("step-progress").setAttribute("aria-valuenow", stepNumber);
+        progressLabel.textContent = `Section ${stepNumber} of ${steps.length}`;
+        progressName.textContent = steps[activeStep].querySelector("h2").textContent;
+        previousButton.disabled = activeStep === 0;
+        nextButton.hidden = activeStep === steps.length - 1;
+        submitButton.hidden = activeStep !== steps.length - 1;
+      }
+
+      nextButton.addEventListener("click", () => {
+        if (validateActiveStep() && activeStep < steps.length - 1) {
+          showStep(activeStep + 1);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      previousButton.addEventListener("click", () => {
+        if (activeStep > 0) {
+          showStep(activeStep - 1);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!validateActiveStep()) return;
+
+        resultCard.hidden = true;
+        submitButton.disabled = true;
+        submitButton.textContent = "Calculating...";
+
+        const record = {};
+        for (const field of form.elements) {
+          if (!field.name) continue;
+          if (!field.value) {
+            record[field.name] = null;
+          } else if (field.type === "number" || field.dataset.numeric === "true") {
+            record[field.name] = Number(field.value);
+          } else {
+            record[field.name] = field.value;
+          }
+        }
+
+        try {
+          const response = await fetch(form.action, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(record),
+          });
+          const body = await response.json();
+          if (!response.ok) throw new Error(body.error || "Prediction request failed");
+
+          const price = Math.expm1(body.predictions[0]);
+          if (!Number.isFinite(price)) throw new Error("The model returned an invalid price");
+          resultLabel.textContent = "Estimated sale price - USD";
+          resultPrice.textContent = new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: "USD",
+            maximumFractionDigits: 0,
+          }).format(price);
+          resultNote.textContent = "Model estimate based on the property details provided.";
+          resultCard.classList.remove("result-error");
+        } catch (error) {
+          resultLabel.textContent = "Estimate unavailable";
+          resultPrice.textContent = error.message;
+          resultNote.textContent = "Check your entries and try again.";
+          resultCard.classList.add("result-error");
+        } finally {
+          resultCard.hidden = false;
+          submitButton.disabled = false;
+          submitButton.textContent = "Predict home value";
+          resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    </script>
+  </body>
+</html>
