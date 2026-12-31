@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: prices-predictor
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.8
+      - key: MLFLOW_TRACKING_URI
+        value: ./mlruns
+      - key: MODEL_PATH
+        value: mlruns/0/37fd669970544f8ca4bbc9dc7f821cf6/artifacts/model
